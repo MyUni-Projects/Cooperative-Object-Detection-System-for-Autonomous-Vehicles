@@ -1,0 +1,29 @@
+version: '3.9'
+services:
+  kav_lidar_detection:
+    build: .
+    image: kav/lidar_detection:2.0
+    container_name: kav_lidar_detection_dev
+    shm_size: 16G
+    restart: unless-stopped
+    privileged: true
+    environment:
+      - DISPLAY=unix$DISPLAY
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - HOME=/workspace
+    ports:
+      - "${SSH_PORT}:22"
+      - "${TENSORBOARD_PORT}:6006"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${DATA_PATH}:/workspace/data
+      - ${REPOS_PATH}:/workspace/repos
+    entrypoint: /workspace/entrypoint.sh
+    working_dir: /workspace/repos
+    user: 1001:1001
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
